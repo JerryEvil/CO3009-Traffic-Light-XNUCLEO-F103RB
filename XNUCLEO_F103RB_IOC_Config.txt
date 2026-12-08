@@ -1,0 +1,40 @@
+================================================================================
+CẤU HÌNH PHẦN CỨNG & STM32CubeIDE (.ioc) — XNUCLEO-F103RB (CO3009)
+================================================================================
+
+1. Board & Debug
+   - Board: NUCLEO-F103RB (STM32F103RBTx)
+   - SYS -> Debug: Serial Wire (giải phóng PB3, PB4 khỏi JTAG; giữ SWD PA13/PA14)
+   - SYS -> Timebase Source: SysTick
+
+2. Bảng chân GPIO (XNUCLEO-F103RB + Grove Shield)
+   ┌───────────────┬─────────┬───────┬─────────────────┬───────────┬──────────┐
+   │ Thiết bị      │ Arduino │ STM32 │ Mode            │ Pull      │ Label    │
+   ├───────────────┼─────────┼───────┼─────────────────┼───────────┼──────────┤
+   │ Đèn GT 1 (A)  │ D3      │ PB3   │ GPIO_Output PP  │ No pull   │ TL1_A    │
+   │ Đèn GT 1 (B)  │ D4      │ PB5   │ GPIO_Output PP  │ No pull   │ TL1_B    │
+   │ Đèn GT 2 (A)  │ D5      │ PB4   │ GPIO_Output PP  │ No pull   │ TL2_A    │
+   │ Đèn GT 2 (B)  │ D6      │ PB10  │ GPIO_Output PP  │ No pull   │ TL2_B    │
+   │ Nút nhấn 1    │ D7      │ PA8   │ GPIO_Input      │ Pull-up   │ BTN_1    │
+   │ Nút nhấn 2    │ D8      │ PA9   │ GPIO_Input      │ Pull-up   │ BTN_2    │
+   │ Nút nhấn 3    │ D9      │ PC7   │ GPIO_Input      │ Pull-up   │ BTN_3    │
+   │ Nút nhấn 4    │ D10     │ PB6   │ GPIO_Input      │ Pull-up   │ BTN_4    │
+   │ LED sẵn 1     │ -       │ PA5   │ GPIO_Output PP  │ No pull   │ LED_USER1│
+   │ LED sẵn 2     │ -       │ PC9   │ GPIO_Output PP  │ No pull   │ LED_USER2│
+   │ Nút USER      │ -       │ PC13  │ GPIO_Input      │ Pull-up   │ BTN_USER │
+   └───────────────┴─────────┴───────┴─────────────────┴───────────┴──────────┘
+
+3. I2C1 (Remap PB8/PB9)
+   - Mode: I2C Standard Mode, Clock Speed = 100000 Hz (100 kHz)
+   - Chân: PB8 = I2C1_SCL, PB9 = I2C1_SDA (PB6 giữ cho BTN_4)
+   - Shield OhStem Grove: công tắc mức logic ở vị trí 3V3
+   - Địa chỉ I2C 7-bit:
+     * DHT20: 0x38
+     * LCD 16x2 PCF8574: 0x27 / 0x3F / 0x21 (tự dò khi khởi động)
+
+4. TIM2 (Tick 10 ms cho Scheduler)
+   - Clock Source: Internal Clock, bật NVIC TIM2 global interrupt
+   - HCLK = 64 MHz (HSI/2 * 16, APB1 /2 -> TIM2CLK = 64 MHz):
+     * Prescaler (PSC) = 6399
+     * Counter Period (ARR) = 99
+     * T = (6399 + 1) * (99 + 1) / 64,000,000 = 0.01 s (10 ms)
